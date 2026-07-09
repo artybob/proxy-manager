@@ -1,59 +1,79 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Proxy Manager
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+### Приложение для управления прокси-серверами с автоматической проверкой статуса.
 
-## About Laravel
+Каждые 5 минут запускается команда proxies:check, которая отправляет все прокси в очередь.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Через интерфейс или API можно проверить конкретный прокси или все сразу.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Внедрён retry механизм	- Каждый прокси проверяется 3 раза с задержкой 5, 10 и 30 секунд между попытками.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Применяется асинхронная обработка - проверка выполняется в фоне через очередь, интерфейс не блокируется.
 
-## Learning Laravel
+Для каждого прокси сохраняется статус (Active/Inactive), скорость ответа и время последней проверки.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Стек
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.2, Laravel 12
+- Vue 3 (Composition API)
+- MySQL 8.0
+- Docker & Docker Compose
 
-## Laravel Sponsors
+## Требования
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- Docker
+- Docker Compose
 
-### Premium Partners
+## Быстрый старт
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+git clone <repository-url>
+cd proxy-manager
+cp .env.docker .env
+./deploy.sh
+```
 
-## Contributing
+# Сборка фронта через скрипт (рекомендуется)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+./frontend-build.sh
+```
 
-## Code of Conduct
+После запуска откройте: http://localhost:8080
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## API Endpoints
 
-## Security Vulnerabilities
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/proxies` | Получить список всех прокси |
+| `POST` | `/api/proxies` | Создать новый прокси |
+| `PUT` | `/api/proxies/{id}` | Обновить существующий прокси |
+| `DELETE` | `/api/proxies/{id}` | Удалить прокси |
+| `POST` | `/api/proxies/{id}/check-status` | Проверить статус конкретного прокси |
+| `POST` | `/api/proxies/check-all` | Проверить статус всех прокси |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Команды
 
-## License
+### Ручная проверка всех прокси
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan proxies:check
+```
+
+### Запуск тестов
+```bash
+php artisan test
+```
+
+### Запуск воркера (необходим для проверки прокси)
+```bash
+php artisan queue:work --tries=3 --timeout=60
+```
+
+
+
+
+
+
+
+
