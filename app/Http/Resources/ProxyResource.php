@@ -13,6 +13,7 @@ class ProxyResource extends JsonResource
             'ip' => $this->ip,
             'port' => $this->port,
             'protocol' => $this->protocol,
+            'country' => $this->country,
             'status' => (bool) $this->status,
             'speed' => $this->speed,
             'last_checked_at' => $this->last_checked_at?->toDateTimeString(),
